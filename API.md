@@ -27,8 +27,9 @@ a proposed v1 contract and can be adjusted during API design.
     service layer.
 -   Validate ownership and event boundaries on every resource access.
 -   Use pagination for collection endpoints where appropriate.
--   Keep `No response` distinct from `Unavailable`; absence of an
-    availability response means `No response`.
+-   Before the availability deadline, absence of an availability response
+    means `No response`. After the deadline, an unanswered date defaults
+    to `Unavailable` for display and decision-making.
 -   Suggested common error statuses: `400` validation, `401`
     unauthenticated, `403` unauthorized, `404` not found, `409`
     state/conflict, `429` rate limited.
@@ -44,26 +45,26 @@ a proposed v1 contract and can be adjusted during API design.
   -------- ------------------ ------------------------------------
   POST     `/api/auth/register`   Create a registered account and issue a JWT
   POST     `/api/auth/login`      Authenticate and issue a JWT
-  POST     `/auth/refresh`    Refresh an access token
-  POST     `/auth/logout`     Revoke the refresh session/token
-  GET      `/auth/me`         Get the current authenticated user
+  POST     `/api/auth/refresh`    Rotate a refresh session and issue new tokens
+  POST     `/api/auth/logout`     Revoke the refresh session/token
+  GET      `/api/auth/me`         Get the current authenticated user
 
 **Implementation notes** - The current implementation uses BCrypt and
 stateless JWT bearer access tokens. Configure `JWT_SECRET` with a
 cryptographically random secret (at least 32 bytes; Base64 is supported)
 and send it as `Authorization: Bearer <accessToken>`. Access tokens
 expire after `app.jwt.expiration` milliseconds (the default is 24 hours).
-The `USER` role is assigned during registration; additional endpoint
-authorization can use `@PreAuthorize("hasRole('ADMIN')")`. Refresh and
-logout endpoints are not implemented yet.
+Registering creates the initial profile and assigns the `MEMBER` role.
+Refresh sessions rotate on use, expire after 30 days, and only their
+SHA-256 hashes are persisted. Logout revokes the supplied refresh session.
 
 ### 2. User profile
 
   Method   Endpoint               Purpose
   -------- ---------------------- --------------------------------
-  GET      `/users/me`            Get the current user's profile
-  PUT      `/users/me`            Update profile details
-  PATCH    `/users/me/password`   Change password
+  GET      `/api/users/me`            Get the current user's profile
+  PUT      `/api/users/me`            Update profile details
+  PATCH    `/api/users/me/password`   Change password
 
 ### 3. Invitations
 
@@ -93,24 +94,36 @@ status before accepting.
   POST                    `/events/{eventId}/guests`   Join an event as a
                                                        guest
 
-  POST                    `/guest-auth/exchange`       Exchange a valid guest
-                                                       credential for a scoped
-                                                       guest token
-
-  GET                     `/guest-auth/me`             Get the current guest
+  GET                     `/api/guest-auth/me`         Get the current guest
                                                        identity and event
                                                        scope
 
-  POST                    `/guest-auth/claim`          Link/claim a guest
+  POST                    `/api/guest-auth/claim`      Link/claim a guest
                                                        identity after
                                                        registering or logging
                                                        in
+
+  DELETE                  `/api/guest-auth/token`       Revoke the current
+                                                       guest credential
   ----------------------------------------------------------------------------
 
-**Implementation notes** - Guest access must be limited to the relevant
-event and allowed guest actions. - Define a safe guest recovery/claim
-process to avoid duplicate identities. - Do not allow a guest token to
-access unrelated events or member-only functions.
+**Implementation notes** - Guest access is limited to the event stored on
+the guest participant. Clients send the raw credential in
+`X-Guest-Token`; only its SHA-256 hash is persisted. Credentials expire
+after seven days and can be explicitly revoked. Claim requires a valid
+registered-user JWT and marks the existing guest identity as claimed,
+rather than creating another participant identity. A guest credential
+cannot authenticate member-only endpoints.
+
+### 4.1 Authorization roles
+
+- `ADMIN`: system-wide administration and moderation.
+- `HOST`: event owner operations and participant management for owned events.
+- `MEMBER`: authenticated registered participant operations.
+- `GUEST`: event-scoped operations available through `X-Guest-Token`.
+
+Role checks must be applied at the controller boundary and in the service
+layer for event ownership and event scope.
 
 ### 5. Events
 
@@ -184,14 +197,18 @@ correctly restricted by membership and role.
   ------------------------------------------------------------------------------------------
 
 **Availability values** - `AVAILABLE` - `MAYBE` - `UNAVAILABLE` -
-`NO_RESPONSE` is a derived state when no response exists; it is not
-submitted as a response.
+`NO_RESPONSE` is the derived state before the availability deadline when
+no response exists. After the deadline, each unanswered participant-date
+is returned as a defaulted `UNAVAILABLE` entry (`defaulted: true`); this
+entry is derived and is not stored as a submitted response. The summary
+includes these entries in `unavailable` and reports their count in
+`defaultedBusy`.
 
 **Implementation notes** - Validate submitted dates against the event's
-allowed date range. - Preserve the distinction between a missing
-response and an explicit unavailable response. - Define whether updates
-are allowed after the availability deadline and enforce the rule
-consistently.
+allowed date range. - Preserve the distinction between an explicit
+unavailable response and an unanswered date; unanswered dates default to
+unavailable only after the deadline. - Reject updates after the
+availability deadline.
 
 ### 8. Smart Date Finder
 
@@ -361,10 +378,10 @@ endpoint, authorization, validation, and automated tests are complete.
 
 ### Phase 1
 
--   [ ] 1. Authentication
--   [ ] 2. User profile
+-   [x] 1. Authentication
+-   [x] 2. User profile
 -   [ ] 3. Invitations
--   [ ] 4. Guest access
+-   [x] 4. Guest access
 -   [ ] 5. Events
 -   [ ] 6. Event members
 

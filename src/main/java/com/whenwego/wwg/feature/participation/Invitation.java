@@ -43,4 +43,15 @@ public class Invitation extends BaseEntity {
 
     @Column(name = "accepted_at", columnDefinition = "DATETIME(6)")
     private Instant acceptedAt;
+
+    protected Invitation() {}
+    public Invitation(Event event, User createdByUser, String tokenHash, String invitedEmail, Instant expiresAt) {
+        this.event = event; this.createdByUser = createdByUser; this.tokenHash = tokenHash;
+        this.invitedEmail = invitedEmail; this.status = "PENDING"; this.expiresAt = expiresAt;
+    }
+    public Event getEvent() { return event; }
+    public String getInvitedEmail() { return invitedEmail; }
+    public String getStatus() { return status; }
+    public Instant getExpiresAt() { return expiresAt; }
+    public void accept(Instant at) { status = "ACCEPTED"; acceptedAt = at; }
 }

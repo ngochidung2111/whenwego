@@ -59,4 +59,23 @@ public class Notification extends BaseEntity {
 
     @Column(name = "delivery_status", nullable = false, length = 24)
     private String deliveryStatus;
+
+    protected Notification() {
+    }
+
+    public Notification(Event event, User recipientUser, String type, String payload) {
+        this.event = event;
+        this.recipientUser = recipientUser;
+        this.type = type;
+        this.payload = payload;
+        this.deliveryStatus = "PENDING";
+    }
+
+    public Event getEvent() { return event; }
+    public User getRecipientUser() { return recipientUser; }
+    public String getType() { return type; }
+    public String getPayload() { return payload; }
+    public Instant getReadAt() { return readAt; }
+    public String getDeliveryStatus() { return deliveryStatus; }
+    public void markRead(Instant at) { this.readAt = at; }
 }

@@ -36,6 +36,9 @@ public class User extends BaseEntity {
     @OneToMany(mappedBy = "user")
     private List<UserRole> roles = new ArrayList<>();
 
+    @OneToMany(mappedBy = "user")
+    private List<RefreshSession> refreshSessions = new ArrayList<>();
+
     protected User() {
     }
 
@@ -63,5 +66,9 @@ public class User extends BaseEntity {
 
     public List<UserRole> getRoles() {
         return roles;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 }

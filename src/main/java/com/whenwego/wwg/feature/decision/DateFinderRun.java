@@ -2,6 +2,7 @@ package com.whenwego.wwg.feature.decision;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com.whenwego.wwg.feature.event.Event;
 import com.whenwego.wwg.feature.participation.EventMember;
@@ -40,4 +41,16 @@ public class DateFinderRun extends BaseEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(nullable = false, columnDefinition = "JSON")
     private String result;
+
+    protected DateFinderRun() {}
+    public DateFinderRun(Event event, EventMember requestedByMember, String algorithmVersion,
+            String inputSnapshot, String result) {
+        this.event = event; this.requestedByMember = requestedByMember;
+        this.algorithmVersion = algorithmVersion; this.inputSnapshot = inputSnapshot; this.result = result;
+    }
+    @JsonIgnore public Event getEvent() { return event; }
+    @JsonIgnore public EventMember getRequestedByMember() { return requestedByMember; }
+    public String getAlgorithmVersion() { return algorithmVersion; }
+    public String getInputSnapshot() { return inputSnapshot; }
+    public String getResult() { return result; }
 }

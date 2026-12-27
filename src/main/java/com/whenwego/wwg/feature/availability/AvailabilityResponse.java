@@ -1,6 +1,7 @@
 package com.whenwego.wwg.feature.availability;
 
 import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com.whenwego.wwg.feature.event.Event;
 import com.whenwego.wwg.feature.participation.EventMember;
@@ -39,4 +40,21 @@ public class AvailabilityResponse extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String note;
+
+    protected AvailabilityResponse() {}
+
+    public AvailabilityResponse(Event event, EventMember eventMember, LocalDate date, String slot, String status, String note) {
+        this.event = event; this.eventMember = eventMember; this.date = date;
+        this.slot = slot; this.status = status; this.note = note;
+    }
+    @JsonIgnore public Event getEvent() { return event; }
+    @JsonIgnore public EventMember getEventMember() { return eventMember; }
+    public java.util.UUID getEventId() { return event != null ? event.getId() : null; }
+    public java.util.UUID getEventMemberId() { return eventMember != null ? eventMember.getId() : null; }
+    public java.util.UUID getParticipantId() { return eventMember != null ? eventMember.getId() : null; }
+    public LocalDate getDate() { return date; }
+    public String getSlot() { return slot; }
+    public String getStatus() { return status; }
+    public String getNote() { return note; }
+    public void update(String status, String note) { this.status = status; this.note = note; }
 }

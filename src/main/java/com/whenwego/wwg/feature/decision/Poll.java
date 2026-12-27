@@ -1,6 +1,7 @@
 package com.whenwego.wwg.feature.decision;
 
 import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com.whenwego.wwg.feature.event.Event;
 import com.whenwego.wwg.feature.identity.entity.User;
@@ -40,4 +41,20 @@ public class Poll extends BaseEntity {
 
     @Column(name = "closed_at", columnDefinition = "DATETIME(6)")
     private Instant closedAt;
+
+    protected Poll() {}
+    public Poll(Event event, User createdByUser, String title, Instant votingDeadline, int quorumMinVotes) {
+        this.event = event; this.createdByUser = createdByUser; this.status = "DRAFT";
+        this.title = title; this.votingDeadline = votingDeadline; this.quorumMinVotes = quorumMinVotes;
+    }
+    @JsonIgnore public Event getEvent() { return event; }
+    @JsonIgnore public User getCreatedByUser() { return createdByUser; }
+    public String getStatus() { return status; }
+    public String getTitle() { return title; }
+    public Instant getVotingDeadline() { return votingDeadline; }
+    public int getQuorumMinVotes() { return quorumMinVotes; }
+    public Instant getClosedAt() { return closedAt; }
+    public void updateDraft(String title, Instant deadline, int quorum) { this.title = title; this.votingDeadline = deadline; this.quorumMinVotes = quorum; }
+    public void open() { this.status = "OPEN"; }
+    public void close(Instant at) { this.status = "CLOSED"; this.closedAt = at; }
 }

@@ -1,5 +1,6 @@
 package com.whenwego.wwg.feature.decision;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.whenwego.wwg.feature.participation.EventMember;
 import com.whenwego.wwg.shared.BaseEntity;
 
@@ -27,4 +28,13 @@ public class Vote extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "event_member_id", nullable = false)
     private EventMember eventMember;
+
+    protected Vote() {}
+    public Vote(Poll poll, PollOption pollOption, EventMember eventMember) {
+        this.poll = poll; this.pollOption = pollOption; this.eventMember = eventMember;
+    }
+    @JsonIgnore public Poll getPoll() { return poll; }
+    public PollOption getPollOption() { return pollOption; }
+    @JsonIgnore public EventMember getEventMember() { return eventMember; }
+    public void replaceOption(PollOption option) { this.pollOption = option; }
 }
