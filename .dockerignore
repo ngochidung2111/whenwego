@@ -1,0 +1,6 @@
+.git
+.env
+.env.*
+target
+build
+hs_err_pid*.log
