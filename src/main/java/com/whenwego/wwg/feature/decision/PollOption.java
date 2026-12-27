@@ -1,6 +1,7 @@
 package com.whenwego.wwg.feature.decision;
 
 import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com.whenwego.wwg.shared.BaseEntity;
 
@@ -40,4 +41,13 @@ public class PollOption extends BaseEntity {
 
     @Column(name = "rank_position", nullable = false)
     private int rankPosition;
+
+    protected PollOption() {}
+    public PollOption(Poll poll, LocalDate startDate, LocalDate endDate, int rankPosition) {
+        this.poll = poll; this.startDate = startDate; this.endDate = endDate; this.rankPosition = rankPosition;
+    }
+    @JsonIgnore public Poll getPoll() { return poll; }
+    public LocalDate getStartDate() { return startDate; }
+    public LocalDate getEndDate() { return endDate; }
+    public int getRankPosition() { return rankPosition; }
 }

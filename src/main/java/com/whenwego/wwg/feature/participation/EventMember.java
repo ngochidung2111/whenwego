@@ -1,9 +1,10 @@
 package com.whenwego.wwg.feature.participation;
 
 import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import com.whenwego.wwg.feature.event.Event;
-import com.whenwego.wwg.feature.identity.User;
+import com.whenwego.wwg.feature.identity.entity.User;
 import com.whenwego.wwg.shared.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -52,4 +53,16 @@ public class EventMember extends BaseEntity {
 
         @Column(name = "joined_at", nullable = false, columnDefinition = "DATETIME(6)")
         private Instant joinedAt;
+
+        protected EventMember() {}
+        public EventMember(Event event, User user, String role, String membershipStatus, Instant joinedAt) {
+                this.event = event; this.user = user; this.role = role;
+                this.membershipStatus = membershipStatus; this.joinedAt = joinedAt;
+        }
+        @JsonIgnore public Event getEvent() { return event; }
+        @JsonIgnore public User getUser() { return user; }
+        public GuestParticipant getGuest() { return guest; }
+        public String getRole() { return role; }
+        public String getMembershipStatus() { return membershipStatus; }
+        public Instant getJoinedAt() { return joinedAt; }
 }

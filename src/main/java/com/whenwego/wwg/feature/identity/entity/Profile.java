@@ -1,4 +1,4 @@
-package com.whenwego.wwg.feature.identity;
+package com.whenwego.wwg.feature.identity.entity;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -27,7 +27,7 @@ public class Profile {
 
     @OneToOne
     @MapsId
-    @JoinColumn(name = "user_id", nullable = false, insertable = false, updatable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @Column(name = "display_name", nullable = false, length = 120)
@@ -48,5 +48,32 @@ public class Profile {
     private Instant updatedAt;
 
     protected Profile() {
+    }
+
+    public Profile(User user, String displayName) {
+        this.user = user;
+        this.displayName = displayName;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public void update(String displayName, String avatarUrl, String locale) {
+        this.displayName = displayName;
+        this.avatarUrl = avatarUrl;
+        this.locale = locale;
     }
 }

@@ -3,7 +3,7 @@ package com.whenwego.wwg.feature.participation;
 import java.time.Instant;
 
 import com.whenwego.wwg.feature.event.Event;
-import com.whenwego.wwg.feature.identity.User;
+import com.whenwego.wwg.feature.identity.entity.User;
 import com.whenwego.wwg.shared.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -43,4 +43,54 @@ public class GuestParticipant extends BaseEntity {
 
     @Column(name = "revoked_at", columnDefinition = "DATETIME(6)")
     private Instant revokedAt;
+
+    protected GuestParticipant() {
+    }
+
+    public GuestParticipant(Event event, String displayName, String accessTokenHash, Instant tokenExpiresAt) {
+        this.event = event;
+        this.displayName = displayName;
+        this.accessTokenHash = accessTokenHash;
+        this.tokenExpiresAt = tokenExpiresAt;
+    }
+
+    public Event getEvent() {
+        return event;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public String getAccessTokenHash() {
+        return accessTokenHash;
+    }
+
+    public Instant getTokenExpiresAt() {
+        return tokenExpiresAt;
+    }
+
+    public Instant getRevokedAt() {
+        return revokedAt;
+    }
+
+    public User getClaimedByUser() {
+        return claimedByUser;
+    }
+
+    public void claim(User user, Instant now) {
+        if (claimedByUser != null || revokedAt != null) {
+            throw new IllegalStateException("Guest identity is not claimable");
+        }
+        claimedByUser = user;
+        claimedAt = now;
+    }
+
+    public void revoke(Instant now) {
+        revokedAt = now;
+    }
+
+    public boolean isUsable(Instant now) {
+        return revokedAt == null && (tokenExpiresAt == null || tokenExpiresAt.isAfter(now));
+    }
 }
